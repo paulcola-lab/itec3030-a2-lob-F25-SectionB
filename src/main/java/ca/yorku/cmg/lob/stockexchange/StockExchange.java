@@ -1,4 +1,7 @@
 package ca.yorku.cmg.lob.stockexchange;
+import ca.yorku.cmg.lob.stockexchange.tradingagent.AbstractTradingAgentFactory;
+
+
 
 import java.io.BufferedReader;
 import java.io.FileReader;
@@ -156,46 +159,51 @@ public class StockExchange {
 	     * @param path the path to the accounts list file
 	     */
 		public void readAccountsListFromFile(String path) {
-		    try (BufferedReader br = new BufferedReader(new FileReader(path))) {
-	            String line;
-	            boolean isFirstLine = true; // Skip header
+			try (BufferedReader br = new BufferedReader(new FileReader(path))) {
+				String line;
+				boolean isFirstLine = true; // Skip header
 
-	            while ((line = br.readLine()) != null) {
-	                if (isFirstLine) {
-	                    isFirstLine = false;
-	                    continue;
-	                }
-	                String[] parts = line.split(",", -1); // Split by comma
-	                if (parts.length >= 5) {
-	                    String traderTitle = parts[0].trim();
-	                    String traderType = parts[1].trim();
-	                    String accType = parts[2].trim();
-	                    long initBalance = Long.parseLong(parts[3].trim());
-	                    String tradingStyle = parts[4].trim();
-	                	Trader t;
-	                    if (traderType.equals("Retail")) {
-	                    	t = new TraderRetail(traderTitle);
-	                    } else {
-	                    	t = new TraderInstitutional(traderTitle);
-	                    }
-	                    if (accType.equals("Basic")) {
-	                    	accounts.addAccount(new AccountBasic(t,initBalance));
-	                    } else {
-	                    	accounts.addAccount(new AccountPro(t,initBalance));
-	                    }
-	                    if (tradingStyle.equals("Conservative")) {
-	                    	traders.add(new TradingAgentConservative(t,this,newsDesk));
-	                    } else {
-	                    	traders.add(new TradingAgentAggressive(t,this,newsDesk));
-	                    }
-	                    
-	                } else {
-	                    System.err.println("Skipping malformed line (two few attributes): " + line);
-	                }
-	            }
-	        } catch (IOException e) {
-	            e.printStackTrace();
-	        }
+				while ((line = br.readLine()) != null) {
+					if (isFirstLine) {
+						isFirstLine = false;
+						continue;
+					}
+					String[] parts = line.split(",", -1); // Split by comma
+					if (parts.length >= 5) {
+						String traderTitle  = parts[0].trim();
+						String traderType   = parts[1].trim(); // "Retail" or "Institutional"
+						String accType      = parts[2].trim();
+						long initBalance    = Long.parseLong(parts[3].trim());
+						String tradingStyle = parts[4].trim(); // "Conservative" or "Aggressive"
+
+						// Create underlying Trader (domain-level, NOT TradingAgent)
+						Trader t;
+						if (traderType.equals("Retail")) {
+							t = new TraderRetail(traderTitle);
+						} else {
+							t = new TraderInstitutional(traderTitle);
+						}
+
+						// Create and register account
+						if (accType.equals("Basic")) {
+							accounts.addAccount(new AccountBasic(t, initBalance));
+						} else {
+							accounts.addAccount(new AccountPro(t, initBalance));
+						}
+
+						// ✅ Use Abstract Factory to create the TradingAgent
+						TradingAgent agent =
+								AbstractTradingAgentFactory.create(traderType, tradingStyle, t, this, newsDesk);
+
+						traders.add(agent);
+
+					} else {
+						System.err.println("Skipping malformed line (two few attributes): " + line);
+					}
+				}
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
 		}
 		
 	    /**
