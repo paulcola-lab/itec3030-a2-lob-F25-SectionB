@@ -18,9 +18,7 @@ import ca.yorku.cmg.lob.trader.Trader;
 
 
 
-/**
- * Tests functioning of the stock exchange.
- */
+
 class StockExchangeTest {
 
 
@@ -43,7 +41,7 @@ class StockExchangeTest {
 		exc.getNewsBoard().loadEvents("src/test/resources/events.csv");
 		traders = exc.getTraders();
 		
-		//Read the expected test output for the assertions.
+		
 		try {
 			Path filePath = Paths.get("src/test/resources/testOut.txt");
 			expectedVal = Files.readString(filePath);
@@ -53,9 +51,7 @@ class StockExchangeTest {
 		
 	}
 
-	/**
-	 * Reset objects and statics
-	 */
+	
 	@AfterEach
 	void tearDown() {
 		Trader.resetID();
@@ -65,9 +61,7 @@ class StockExchangeTest {
 		expectedVal = null;
 	}
 
-	/**
-	 * This test should always pass.
-	 */
+
 	@Test
 	void pollingTest() {
 		
@@ -89,7 +83,7 @@ class StockExchangeTest {
 	 * This test does not initially pass. It requires a solution to the observer part of the assignment for it to pass.
 	 * To turn it off while working on the first parts uncomment the @Disabled annotation below. 
 	 */
-	@Disabled
+	//@Disabled
 	@Test
 	void pushTest() {
 		

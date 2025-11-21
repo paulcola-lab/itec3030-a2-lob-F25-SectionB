@@ -5,10 +5,7 @@ import ca.yorku.cmg.lob.stockexchange.events.Event;
 import ca.yorku.cmg.lob.stockexchange.events.NewsBoard;
 import ca.yorku.cmg.lob.trader.Trader;
 
-/**
- * A TradingAgent that reacts to events using a trading strategy.
- * NOW uses Strategy + Observer pattern.
- */
+
 public class TradingAgent implements INewsObserver {
 
     protected Trader t;

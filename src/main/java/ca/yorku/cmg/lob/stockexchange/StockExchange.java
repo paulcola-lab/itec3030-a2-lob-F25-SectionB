@@ -168,15 +168,15 @@ public class StockExchange {
 						isFirstLine = false;
 						continue;
 					}
-					String[] parts = line.split(",", -1); // Split by comma
+					String[] parts = line.split(",", -1); 
 					if (parts.length >= 5) {
 						String traderTitle  = parts[0].trim();
-						String traderType   = parts[1].trim(); // "Retail" or "Institutional"
+						String traderType   = parts[1].trim(); 
 						String accType      = parts[2].trim();
 						long initBalance    = Long.parseLong(parts[3].trim());
-						String tradingStyle = parts[4].trim(); // "Conservative" or "Aggressive"
+						String tradingStyle = parts[4].trim(); 
 
-						// Create underlying Trader (domain-level, NOT TradingAgent)
+						
 						Trader t;
 						if (traderType.equals("Retail")) {
 							t = new TraderRetail(traderTitle);
@@ -191,7 +191,7 @@ public class StockExchange {
 							accounts.addAccount(new AccountPro(t, initBalance));
 						}
 
-						// ✅ Use Abstract Factory to create the TradingAgent
+					
 						TradingAgent agent =
 								AbstractTradingAgentFactory.create(traderType, tradingStyle, t, this, newsDesk);
 
